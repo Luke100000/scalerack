@@ -17,6 +17,7 @@ from scalerack.algorithms.lanczos import lanczos
 from scalerack.algorithms.magic_kernel_sharp import magic_kernel_sharp
 from scalerack.algorithms.mitchell import mitchell
 from scalerack.algorithms.nearest import nearest
+from scalerack.algorithms.pixelated_image_abstraction import pixelated_image_abstraction
 from scalerack.algorithms.registry import ALGORITHMS, Algorithm
 from scalerack.algorithms.sai import sai2x, super2xsai, supereagle
 from scalerack.algorithms.superxbr import superxbr
@@ -57,6 +58,7 @@ __all__ = [
     "magic_kernel_sharp",
     "mitchell",
     "nearest",
+    "pixelated_image_abstraction",
     "resize",
     "sai2x",
     "scale2x",

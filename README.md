@@ -62,15 +62,13 @@ scalerack list
 
 ## Algorithms
 
-Check the code documentation for algorithm details.
-Named methods link to their original work where available.
+Check the code documentation for algorithm details. Named methods link to their original work where available.
 
 ### Classical resamplers
 
-Downscale previews are generated as 4x reductions (0.25x output size). Photo reconstruction previews
-first degrade the source with Lanczos at 0.25x, then upscale the degraded image back toward the
-original size. Sprite downscale previews reduce the pixel-art source directly, and sprite upscale
-previews enlarge the pixel-art source directly.
+Downscale previews are generated as 4x reductions (0.25x output size). Photo reconstruction previews first degrade the
+source with Lanczos at 0.25x, then upscale the degraded image back toward the original size. Sprite downscale previews
+reduce the pixel-art source directly, and sprite upscale previews enlarge the pixel-art source directly.
 
 | Algorithm                                                                                                   | Photo downscale                                                                                                                            | Sprite downscale                                                                                                                                                                | Photo reconstruction                                                                                                                     | Sprite upscale                                                                                                                                                                |
 |-------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -88,19 +86,20 @@ previews enlarge the pixel-art source directly.
 
 Downscaling algorithm usually focus on preserving detail.
 
-| Algorithm                                                                                                                                                           | Photo downscale                                                                                                                                    | Sprite downscale                                                                                                                                                                        |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `content_adaptive_downscale`<br>[Content-Adaptive Image Downscaling](https://johanneskopf.de/publications/downscaling/)<br>(Does not fully reproduce paper results) | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/content_adaptive_downscale_downscale_photo.png" width="160"> | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/content_adaptive_downscale_downscale_sprite.png" width="192" style="image-rendering: pixelated;"> |
-| `channel_median`                                                                                                                                                    | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/channel_median_downscale_photo.png" width="160">             | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/channel_median_downscale_sprite.png" width="192" style="image-rendering: pixelated;">             |
-| `vector_median`                                                                                                                                                     | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/vector_median_downscale_photo.png" width="160">              | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/vector_median_downscale_sprite.png" width="192" style="image-rendering: pixelated;">              |
+| Algorithm                                                                                                                                                           | Photo downscale                                                                                                                                     | Sprite downscale                                                                                                                                                                         |
+|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `content_adaptive_downscale`<br>[Content-Adaptive Image Downscaling](https://johanneskopf.de/publications/downscaling/)<br>(Does not fully reproduce paper results) | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/content_adaptive_downscale_downscale_photo.png" width="160">  | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/content_adaptive_downscale_downscale_sprite.png" width="192" style="image-rendering: pixelated;">  |
+| `pixelated_image_abstraction`<br>[Pixelated Image Abstraction](https://pixl.cs.princeton.edu/pubs/Gerstner_2012_PIA/)                                               | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/pixelated_image_abstraction_downscale_photo.png" width="160"> | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/pixelated_image_abstraction_downscale_sprite.png" width="192" style="image-rendering: pixelated;"> |
+| `channel_median`                                                                                                                                                    | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/channel_median_downscale_photo.png" width="160">              | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/channel_median_downscale_sprite.png" width="192" style="image-rendering: pixelated;">              |
+| `vector_median`                                                                                                                                                     | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/vector_median_downscale_photo.png" width="160">               | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/vector_median_downscale_sprite.png" width="192" style="image-rendering: pixelated;">               |
 
 ### Upscalers
 
 Upscalers target continuous-tone content at arbitrary magnification factors.
 
-| Algorithm                                                                                                                                                       | Photo reconstruction                                                                                                      | Sprite upscale                                                                                                                                                 |
-|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Original                                                                                                                                                        | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/samples/photo_upscale.png" width="160">      | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/samples/sprite_upscale.png" width="48" style="image-rendering: pixelated;">       |
+| Algorithm                                                                                                        | Photo reconstruction                                                                                                      | Sprite upscale                                                                                                                                                 |
+|------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Original                                                                                                         | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/samples/photo_upscale.png" width="160">      | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/samples/sprite_upscale.png" width="48" style="image-rendering: pixelated;">       |
 | `fsr`<br>[AMD FidelityFX Super Resolution 1.0](https://gpuopen.com/fidelityfx-superresolution/)<br>(EASU + RCAS) | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/fsr_upscale_photo.png" width="160"> | <img src="https://raw.githubusercontent.com/Luke100000/scalerack/master/docs/previews/fsr_upscale_sprite.png" width="192" style="image-rendering: pixelated;"> |
 
 ### Pixel-art scalers
@@ -126,8 +125,8 @@ Some algorithms may output different results depending on the fixed scale factor
 
 ### Vectorizing scalers
 
-Vectorizing scalers reconstruct smooth resolution-independent region outlines before
-rasterizing at the target size, so they support arbitrary (non-integer) factors.
+Vectorizing scalers reconstruct smooth resolution-independent region outlines before rasterizing at the target size, so
+they support arbitrary (non-integer) factors.
 
 | Algorithm                                                                                | Photo reconstruction                                                                                                             | Sprite upscale                                                                                                                                                        |
 |------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -141,8 +140,8 @@ Rabich's [Münster market](https://commons.wikimedia.org/wiki/File:M%C3%BCnster,
 ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), and LucasVB's
 [Pixelart TV](https://commons.wikimedia.org/wiki/File:Pixelart-tv-iso.png)
 ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), and the
-[pixel-art scaling comparison](https://en.wikipedia.org/wiki/Pixel-art_scaling_algorithms#/media/File:Test_nn.png),
-via Wikimedia Commons.
+[pixel-art scaling comparison](https://en.wikipedia.org/wiki/Pixel-art_scaling_algorithms#/media/File:Test_nn.png), via
+Wikimedia Commons.
 
 ## Roadmap
 
@@ -174,8 +173,7 @@ bundle exec jekyll serve --source . --destination _site # --host 127.0.0.1 --por
 
 Scalerack's current source tree is licensed under the [Mozilla Public License 2.0](LICENSE).
 
-The implementations are best-effort expressions based on the cited public descriptions,
-specifications, and papers, with credit to original authors and work wherever possible.
-Common technical elements such as kernels, coefficients, thresholds, and lookup tables may
-also appear in other implementations, including implementations available under different
-licenses; MPL-2.0 applies to the contributions and rights Scalerack's contributors can grant.
+The implementations are best-effort expressions based on the cited public descriptions, specifications, and papers, with
+credit to original authors and work wherever possible. Common technical elements such as kernels, coefficients,
+thresholds, and lookup tables may also appear in other implementations, including implementations available under
+different licenses; MPL-2.0 applies to the contributions and rights Scalerack's contributors can grant.
