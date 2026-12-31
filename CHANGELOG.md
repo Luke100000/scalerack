@@ -2,7 +2,7 @@
 
 Notable Scalerack changes.
 
-## Unreleased
+## 0.4.0 - 31.12.2026
 
 * Added AMD FSR 1 (`fsr`): EASU edge-adaptive upscaling plus RCAS sharpening
 * Added pixelated image abstraction (`pixelated_image_abstraction`): downscaling into reduced-palette pixel art
