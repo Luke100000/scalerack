@@ -22,6 +22,13 @@ def is_pil_image(image: object) -> bool:
     return isinstance(image, pil_image_module.Image)
 
 
+def full_scale(array: np.ndarray) -> float:
+    """The value representing full intensity: floats may be in ``[0, 1]`` or ``[0, 255]``."""
+    if np.issubdtype(array.dtype, np.integer):
+        return float(np.iinfo(array.dtype).max)
+    return 255.0 if array.max(initial=0.0) > 1.0 else 1.0
+
+
 def match_original_shape_and_dtype(result: np.ndarray, original: np.ndarray) -> np.ndarray:
     values = np.ascontiguousarray(result)
     if values.ndim == 3 and values.shape[2] == 4 and original.ndim == 2:
@@ -35,18 +42,9 @@ def match_original_shape_and_dtype(result: np.ndarray, original: np.ndarray) -> 
     elif values.ndim == 3 and values.shape[2] == 3 and original.ndim == 3:
         channels = original.shape[2]
         if channels == 4:
-            alpha = np.ones(values.shape[:2], dtype=values.dtype)
-            if np.issubdtype(original.dtype, np.integer):
-                alpha *= np.iinfo(original.dtype).max
+            alpha = np.full(values.shape[:2], full_scale(original), dtype=values.dtype)
             values = np.dstack((values, alpha))
 
-    if (
-        np.issubdtype(original.dtype, np.integer)
-        and np.issubdtype(values.dtype, np.floating)
-        and values.max(initial=0.0) <= 1.0
-        and values.min(initial=0.0) >= 0.0
-    ):
-        values = values * np.iinfo(original.dtype).max
     return restore_dtype(values, original.dtype)
 
 
@@ -66,11 +64,7 @@ class ImageInput:
     def rgba(self) -> np.ndarray:
         """Return normalized ``float32`` RGBA pixels in the range ``[0, 1]``."""
         array = self.numpy()
-        values = array.astype(np.float32, copy=False)
-        if np.issubdtype(array.dtype, np.integer):
-            values = (values / np.iinfo(array.dtype).max).astype(np.float32, copy=False)
-        elif values.max(initial=0.0) > 1.0:
-            values = (values / 255.0).astype(np.float32, copy=False)
+        values = array.astype(np.float32, copy=False) / np.float32(full_scale(array))
 
         if values.ndim == 2:
             rgb = np.repeat(values[:, :, None], 3, axis=2)
@@ -84,8 +78,15 @@ class ImageInput:
 
         return np.ascontiguousarray(np.dstack((rgb, alpha)).astype(np.float32, copy=False))
 
+    def from_rgba(self, result: np.ndarray) -> "ImageInput":
+        """Like :meth:`from_numpy`, for results in the ``[0, 1]`` range of :meth:`rgba`."""
+        return self.from_numpy(result * full_scale(self.numpy()))
+
     def from_numpy(self, result: np.ndarray) -> "ImageInput":
-        """Update the image, matching the original representation and dtype."""
+        """Update the image, matching the original representation and dtype.
+
+        ``result`` must already use the value range of the original image.
+        """
         original = self.numpy()
         array = np.asarray(result)
         if array.size == 0:

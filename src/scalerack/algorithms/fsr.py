@@ -109,7 +109,7 @@ def fsr(
         values = apply_easu(values, output_height, output_width)
     if sharpness is not None:
         values = apply_rcas(values, sharpness)
-    return image_input.from_numpy(values)
+    return image_input.from_rgba(values)
 
 
 def validate_sharpness(sharpness: float | None) -> None:

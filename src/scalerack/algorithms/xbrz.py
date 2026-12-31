@@ -200,7 +200,7 @@ def xbrz(image: ImageInput, factor: int = 2) -> ImageInput:
     # black, opaque images duplicate their borders
     transparent_border = original.ndim == 3 and original.shape[2] == 4
     result = expand_xbrz(image_input.rgba(), int(factor), transparent_border)
-    return image_input.from_numpy(result)
+    return image_input.from_rgba(result)
 
 
 def expand_xbrz(values: np.ndarray, factor: int, transparent_border: bool) -> np.ndarray:

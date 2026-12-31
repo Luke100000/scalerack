@@ -481,4 +481,4 @@ def content_adaptive_downscale(
 
     out_rgb = lab01_to_rgb(nu.reshape(ho, wo, 3))
     out_alpha = resize_alpha(alpha, wo, ho)
-    return image_input.from_numpy(np.dstack([out_rgb, out_alpha]))
+    return image_input.from_rgba(np.dstack([out_rgb, out_alpha]))

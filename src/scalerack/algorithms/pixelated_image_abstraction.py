@@ -738,4 +738,4 @@ def pixelated_image_abstraction(
     out_lab = final_palette[final_idx].reshape(output_height, output_width, 3)
     out_rgb = lab_to_rgb(out_lab)
     out_alpha = np.clip(sp_alpha, 0.0, 1.0)
-    return image_input.from_numpy(np.dstack([out_rgb, out_alpha]))
+    return image_input.from_rgba(np.dstack([out_rgb, out_alpha]))

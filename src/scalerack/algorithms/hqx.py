@@ -72,7 +72,7 @@ def hq4x(image: ImageInput) -> ImageInput:
 
 def run_hqx(image: ImageInput, factor: int, specs: CellSpecs, index: CellIndex) -> ImageInput:
     image_input = as_image_input(image)
-    return image_input.from_numpy(expand_hqx(image_input.rgba(), factor, specs, index))
+    return image_input.from_rgba(expand_hqx(image_input.rgba(), factor, specs, index))
 
 
 def expand_hqx(values: np.ndarray, factor: int, specs: CellSpecs, index: CellIndex) -> np.ndarray:

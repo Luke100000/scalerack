@@ -62,4 +62,4 @@ def depixelize(
         output_height,
         supersample,
     )
-    return image_input.from_numpy(result)
+    return image_input.from_rgba(result)

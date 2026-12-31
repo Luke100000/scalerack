@@ -34,7 +34,7 @@ Window = dict[tuple[int, int], np.ndarray]
 def superxbr(image: ImageInput) -> ImageInput:
     """Enlarge pixel art exactly 2x with Hyllian's Super xBR hybrid interpolation."""
     image_input = as_image_input(image)
-    return image_input.from_numpy(expand_superxbr(image_input.rgba()))
+    return image_input.from_rgba(expand_superxbr(image_input.rgba()))
 
 
 def expand_superxbr(values: np.ndarray) -> np.ndarray:

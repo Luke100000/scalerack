@@ -30,7 +30,7 @@ def supereagle(image: ImageInput) -> ImageInput:
 
 def run_sai(image: ImageInput, expand: ExpandFunction) -> ImageInput:
     image_input = as_image_input(image)
-    return image_input.from_numpy(expand(image_input.rgba()))
+    return image_input.from_rgba(expand(image_input.rgba()))
 
 
 def expand_sai2x(values: np.ndarray) -> np.ndarray:
