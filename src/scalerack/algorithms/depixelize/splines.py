@@ -12,6 +12,8 @@ from scalerack.algorithms.depixelize.boundaries import (
 )
 from scalerack.algorithms.depixelize.cells import QUARTERS_PER_PIXEL
 
+ATTACH_PASSES = 4
+
 # Figure 7 corner patterns as consecutive control-point offsets on the quarter-pixel lattice
 # (see specs/002-depixelize-pixel-art/geometry-notes.md). Matched in every rotation,
 # reflection, and traversal direction; matched segments are excluded from smoothing.
@@ -80,8 +82,6 @@ def fit_splines(boundary_graph: BoundaryGraph) -> list[SplineCurve]:
         if not path.is_closed:
             free[0] = False
             free[-1] = False
-            adjust_junction_endpoint(path, points, 0, boundary_graph.junction_continuations)
-            adjust_junction_endpoint(path, points, -1, boundary_graph.junction_continuations)
 
         curves.append(
             SplineCurve(
@@ -92,6 +92,9 @@ def fit_splines(boundary_graph: BoundaryGraph) -> list[SplineCurve]:
                 free_nodes=free,
             )
         )
+    attach_junction_endpoints(boundary_graph, curves)
+    for curve in curves:
+        curve.initial_points[:] = curve.control_points
     return curves
 
 
@@ -132,24 +135,31 @@ def mark_corner_segments(path: BoundaryPath, smooth: np.ndarray) -> None:
                     smooth[(start + offset) % segment_count] = False
 
 
-def adjust_junction_endpoint(
-    path: BoundaryPath,
-    points: np.ndarray,
-    end: int,
-    continuations: dict[Vertex, tuple[Vertex, Vertex]],
-) -> None:
-    """Move a T-junction endpoint onto the curve continuing through the junction.
+def attach_junction_endpoints(boundary_graph: BoundaryGraph, curves: list[SplineCurve]) -> None:
+    """Move T-junction branch ends onto the curve continuing through the junction.
 
     A quadratic B-spline with controls (A, J, B) passes nearest J at (A + 6J + B) / 8.
     """
-    junction = path.nodes[end]
-    continuation = continuations.get(junction)
-    if continuation is None:
-        return
-    a, b = continuation
-    adjusted = (
-        np.array(a, dtype=np.float64)
-        + 6.0 * np.array(junction, dtype=np.float64)
-        + np.array(b, dtype=np.float64)
-    ) / 8.0
-    points[end] = adjusted / QUARTERS_PER_PIXEL
+    paths_and_curves = list(zip(boundary_graph.paths, curves, strict=True))
+
+    # junction -> control points of the continuing curve and the (A, J, B) indices into them
+    through: dict[Vertex, tuple[np.ndarray, list[int]]] = {}
+    for path, curve in paths_and_curves:
+        count = len(path.nodes)
+        for k in range(count) if path.is_closed else range(1, count - 1):
+            indices = [k - 1, k, (k + 1) % count]
+            before, node, after = (path.nodes[i] for i in indices)
+            if {before, after} == set(boundary_graph.junction_continuations.get(node, ())):
+                through[node] = curve.control_points, indices
+
+    # a continuing curve may itself end in a junction next door, so repeat until that
+    # dependency has settled (each pass shrinks the error by at least a factor of 8)
+    for _ in range(ATTACH_PASSES):
+        for path, curve in paths_and_curves:
+            if path.is_closed:
+                continue
+            for end in (0, -1):
+                if path.nodes[end] in through:
+                    points, indices = through[path.nodes[end]]
+                    a, junction, b = points[indices]
+                    curve.control_points[end] = (a + 6.0 * junction + b) / 8.0

@@ -7,7 +7,7 @@ from scalerack.algorithms.depixelize.similarity_graph import (
     convert_rgba_to_yuva,
     resolve_crossings,
 )
-from scalerack.algorithms.depixelize.splines import fit_splines
+from scalerack.algorithms.depixelize.splines import attach_junction_endpoints, fit_splines
 from scalerack.algorithms.registry import register
 from scalerack.image_io import ImageInput, as_image_input
 
@@ -51,6 +51,7 @@ def depixelize(
     boundary_graph = extract_boundaries(cell_grid, yuva)
     curves = fit_splines(boundary_graph)
     optimize_splines(curves, iterations)
+    attach_junction_endpoints(boundary_graph, curves)
     result = render_image(
         rgba,
         yuva,
