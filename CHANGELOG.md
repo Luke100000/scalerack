@@ -11,6 +11,7 @@ Notable Scalerack changes.
 * Fixed `depixelize` T-junctions detaching during curve optimization
 * Fixed self-intersecting `depixelize` cell outlines
 * `depixelize` now rejects non-integer `iterations` and `supersample` with a `ValueError`
+* `xbrz` now rejects non-numeric factors with an `InvalidFactorError`
 
 ## 0.3.1 - 11.07.2026
 

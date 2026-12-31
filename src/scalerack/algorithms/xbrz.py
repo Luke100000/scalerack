@@ -1,3 +1,5 @@
+import numbers
+
 import numpy as np
 
 from scalerack.algorithms.registry import register
@@ -189,7 +191,12 @@ def xbrz(image: ImageInput, factor: int = 2) -> ImageInput:
     Args:
         factor: Integer scale factor between 2 and 6.
     """
-    if float(factor) not in {float(value) for value in range(MINIMUM_FACTOR, MAXIMUM_FACTOR + 1)}:
+    # integral floats are allowed, since resize() derives them from width/height
+    if (
+        isinstance(factor, bool)
+        or not isinstance(factor, numbers.Real)
+        or factor not in range(MINIMUM_FACTOR, MAXIMUM_FACTOR + 1)
+    ):
         raise InvalidFactorError(
             f"xbrz requires an integer factor between {MINIMUM_FACTOR} and {MAXIMUM_FACTOR}, "
             f"got {factor!r}"
