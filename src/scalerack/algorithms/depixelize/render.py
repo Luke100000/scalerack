@@ -121,10 +121,15 @@ def fill_boundary_cells(
 def collect_moved_vertices(
     boundary_graph: BoundaryGraph, curves: list[SplineCurve]
 ) -> dict[tuple[int, int], np.ndarray]:
-    """Final position of every boundary-path control point, keyed by its lattice vertex."""
+    """Where the smoothed curve passes every boundary-path node, keyed by its lattice vertex."""
     moved: dict[tuple[int, int], np.ndarray] = {}
     for path, curve in zip(boundary_graph.paths, curves, strict=True):
-        for node, position in zip(path.nodes, curve.control_points, strict=True):
+        points = curve.control_points
+        # a quadratic B-spline misses its controls, passing them at (A + 6J + B) / 8
+        positions = (np.roll(points, 1, axis=0) + 6.0 * points + np.roll(points, -1, axis=0)) / 8.0
+        if not curve.is_closed:
+            positions[[0, -1]] = points[[0, -1]]
+        for node, position in zip(path.nodes, positions, strict=True):
             moved[node] = position
     return moved
 
