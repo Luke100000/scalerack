@@ -4,7 +4,9 @@ from typing import Protocol
 import numpy as np
 
 from scalerack.algorithms.registry import register
+from scalerack.exceptions import InvalidFactorError
 from scalerack.image_io import ImageInput, as_image_input
+from scalerack.validation import validate_integer
 
 
 class ColorModule(Protocol):
@@ -205,6 +207,24 @@ def content_adaptive_downscale(
     to reproduce the sharpness of the paper's published results (running to full
     convergence over-sharpens). Pixel art converges early on its own.
     """
+    validate_integer("max_iter", max_iter, minimum=1)
+    if not 0 < color_sigma < math.inf:
+        raise ValueError(f"color_sigma must be a positive finite number, got {color_sigma!r}")
+    if not 0 <= tol < math.inf:
+        raise ValueError(f"tol must be a non-negative finite number, got {tol!r}")
+    for name, threshold in (
+        ("locality_threshold", locality_threshold),
+        ("edge_strength_threshold", edge_strength_threshold),
+    ):
+        # negated comparison, so that NaN is rejected too
+        if threshold is not None and not threshold >= 0:
+            raise ValueError(f"{name} must be None or non-negative, got {threshold!r}")
+    lower, upper = variance_bounds
+    if not 0 <= lower <= upper:
+        raise ValueError(
+            f"variance_bounds must be non-negative and ordered, got {variance_bounds!r}"
+        )
+
     image_input = as_image_input(image)
     rgba = image_input.rgba().astype(np.float64)
     rgb = np.clip(rgba[:, :, :3], 0.0, 1.0)
@@ -213,16 +233,10 @@ def content_adaptive_downscale(
     hi, wi = rgb.shape[:2]
     wo, ho = image_input.get_target_dimensions(width, height, factor)
     if wo > wi or ho > hi:
-        raise ValueError("This implementation only downscales.")
+        raise InvalidFactorError("content_adaptive_downscale only supports downscaling.")
 
     if (wo, ho) == (wi, hi):
         return image_input.from_numpy(image_input.numpy().copy())
-
-    if color_sigma <= 0:
-        raise ValueError("color_sigma must be positive.")
-
-    if max_iter <= 0:
-        raise ValueError("max_iter must be positive.")
 
     eps = 1e-300
     rx = wi / wo

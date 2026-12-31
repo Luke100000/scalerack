@@ -12,6 +12,7 @@ Notable Scalerack changes.
 * Fixed self-intersecting `depixelize` cell outlines
 * `depixelize` now rejects non-integer `iterations` and `supersample` with a `ValueError`
 * `xbrz` now rejects non-numeric factors with an `InvalidFactorError`
+* `content_adaptive_downscale` now rejects invalid tuning options and raises `InvalidFactorError` on upscaling
 
 ## 0.3.1 - 11.07.2026
 
