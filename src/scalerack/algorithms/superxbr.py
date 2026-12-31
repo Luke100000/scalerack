@@ -12,8 +12,11 @@ import numpy as np
 from scalerack.algorithms.registry import register
 from scalerack.image_io import ImageInput, as_image_input
 
-WEIGHT_ONE = 0.129633
-WEIGHT_TWO = 0.175068
+# float32 throughout, like the reference: float64 flips edge-direction ties and
+# moves values across the final ceil
+WEIGHT_ONE = np.float32(0.129633)
+WEIGHT_TWO = np.float32(0.175068)
+HALF = np.float32(0.5)
 
 # diagonal-edge detector weights: full set for passes 1 and 3, only the
 # nearest-diagonal terms for pass 2
@@ -38,14 +41,14 @@ def superxbr(image: ImageInput) -> ImageInput:
 
 
 def expand_superxbr(values: np.ndarray) -> np.ndarray:
-    quantized = np.rint(values.astype(np.float64) * 255.0)
+    quantized = np.rint(values * np.float32(255.0))
     height, width = quantized.shape[:2]
-    result = np.empty((height * 2, width * 2, 4), dtype=np.float64)
+    result = np.empty((height * 2, width * 2, 4), dtype=np.float32)
 
     run_diagonal_pass(quantized, result)
     run_cross_pass(result)
     run_refinement_pass(result)
-    return (result / 255.0).astype(np.float32)
+    return result / np.float32(255.0)
 
 
 def run_diagonal_pass(source: np.ndarray, result: np.ndarray) -> None:
@@ -59,7 +62,7 @@ def run_diagonal_pass(source: np.ndarray, result: np.ndarray) -> None:
     result[0::2, 0::2] = source
     result[0::2, 1::2] = source
     result[1::2, 0::2] = source
-    result[1::2, 1::2] = filter_window(window, EDGE_WEIGHTS, -WEIGHT_ONE, WEIGHT_ONE + 0.5)
+    result[1::2, 1::2] = filter_window(window, EDGE_WEIGHTS, -WEIGHT_ONE, WEIGHT_ONE + HALF)
 
 
 def run_cross_pass(result: np.ndarray) -> None:
@@ -75,11 +78,11 @@ def run_cross_pass(result: np.ndarray) -> None:
         columns = interior_columns[None, :]
         first = gather_window(snapshot, rows, columns, cross_offsets(0, 0))
         result[rows, columns + 1] = filter_window(
-            first, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + 0.5
+            first, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + HALF
         )
         second = gather_window(snapshot, rows, columns, cross_offsets(1, -1))
         result[rows + 1, columns] = filter_window(
-            second, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + 0.5, clamp_window=first
+            second, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + HALF, clamp_window=first
         )
 
     # border anchors clamp their reads, which can touch cells this pass already
@@ -94,11 +97,11 @@ def run_cross_pass(result: np.ndarray) -> None:
             anchor_column = np.array([[column]])
             first = gather_window(result, anchor_row, anchor_column, cross_offsets(0, 0))
             result[row, column + 1] = filter_window(
-                first, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + 0.5
+                first, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + HALF
             )[0, 0]
             second = gather_window(result, anchor_row, anchor_column, cross_offsets(1, -1))
             result[row + 1, column] = filter_window(
-                second, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + 0.5, clamp_window=first
+                second, CROSS_EDGE_WEIGHTS, -WEIGHT_TWO, WEIGHT_TWO + HALF, clamp_window=first
             )[0, 0]
 
 
@@ -131,7 +134,7 @@ def run_refinement_pass(result: np.ndarray) -> None:
         rows = all_rows[valid]
         columns = columns[valid]
         window = gather_window(result, rows, columns, offsets)
-        result[rows, columns] = filter_window(window, EDGE_WEIGHTS, -WEIGHT_ONE, WEIGHT_ONE + 0.5)
+        result[rows, columns] = filter_window(window, EDGE_WEIGHTS, -WEIGHT_ONE, WEIGHT_ONE + HALF)
 
 
 def gather_window(
@@ -154,8 +157,8 @@ def gather_window(
 def filter_window(
     window: Window,
     edge_weights: tuple[float, ...],
-    outer_weight: float,
-    inner_weight: float,
+    outer_weight: np.floating,
+    inner_weight: np.floating,
     clamp_window: Window | None = None,
 ) -> np.ndarray:
     """Pick the interpolant along the weaker diagonal, clamp against the
@@ -177,11 +180,12 @@ def filter_window(
 
 def diagonal_edge(window: Window, weights: tuple[float, ...]) -> np.ndarray:
     """The reference's diagonal edge detector on the window's luma."""
-    luma = {
-        # summed strictly left to right so ties resolve exactly like the reference
-        cell: LUMA_RED * pixels[..., 0] + LUMA_GREEN * pixels[..., 1] + LUMA_BLUE * pixels[..., 2]
-        for cell, pixels in window.items()
-    }
+    luma = {}
+    for cell, pixels in window.items():
+        # the reference sums luma in double precision, then stores it as float
+        red, green, blue = np.moveaxis(pixels[..., :3].astype(np.float64), -1, 0)
+        total = LUMA_RED * red + LUMA_GREEN * green + LUMA_BLUE * blue
+        luma[cell] = total.astype(np.float32)
 
     def difference(first: tuple[int, int], second: tuple[int, int]) -> np.ndarray:
         return np.abs(luma[first] - luma[second])
