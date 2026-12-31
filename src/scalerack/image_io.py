@@ -12,6 +12,8 @@ if TYPE_CHECKING:
 
 SUPPORTED_ARRAY_DTYPES = frozenset({"uint8", "float32", "float64"})
 SUPPORTED_CHANNEL_COUNTS = frozenset({3, 4})
+# resampling can overshoot [0, 1] by more than half, so only clearly larger floats mean [0, 255]
+MAXIMUM_UNIT_FLOAT = 2.0
 
 
 def is_pil_image(image: object) -> bool:
@@ -26,7 +28,7 @@ def full_scale(array: np.ndarray) -> float:
     """The value representing full intensity: floats may be in ``[0, 1]`` or ``[0, 255]``."""
     if np.issubdtype(array.dtype, np.integer):
         return float(np.iinfo(array.dtype).max)
-    return 255.0 if array.max(initial=0.0) > 1.0 else 1.0
+    return 255.0 if array.max(initial=0.0) > MAXIMUM_UNIT_FLOAT else 1.0
 
 
 def match_original_shape_and_dtype(result: np.ndarray, original: np.ndarray) -> np.ndarray:
@@ -65,6 +67,7 @@ class ImageInput:
         """Return normalized ``float32`` RGBA pixels in the range ``[0, 1]``."""
         array = self.numpy()
         values = array.astype(np.float32, copy=False) / np.float32(full_scale(array))
+        values = values.clip(0.0, 1.0)
 
         if values.ndim == 2:
             rgb = np.repeat(values[:, :, None], 3, axis=2)

@@ -13,6 +13,7 @@ Notable Scalerack changes.
 * `depixelize` now rejects non-integer `iterations` and `supersample` with a `ValueError`
 * `xbrz` now rejects non-numeric factors with an `InvalidFactorError`
 * `content_adaptive_downscale` now rejects invalid tuning options and raises `InvalidFactorError` on upscaling
+* Fixed `float` `[0, 1]` images with slight overshoot being read as `[0, 255]`
 
 ## 0.3.1 - 11.07.2026
 
