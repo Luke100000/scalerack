@@ -14,6 +14,7 @@ Notable Scalerack changes.
 * `xbrz` now rejects non-numeric factors with an `InvalidFactorError`
 * `content_adaptive_downscale` now rejects invalid tuning options and raises `InvalidFactorError` on upscaling
 * Fixed `float` `[0, 1]` images with slight overshoot being read as `[0, 255]`
+* `channel_median` and `vector_median` now raise `InvalidFactorError` on upscaling
 
 ## 0.3.1 - 11.07.2026
 

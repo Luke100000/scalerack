@@ -4,6 +4,7 @@ from scalerack.algorithms.box import build_coverage_weights
 from scalerack.algorithms.registry import register
 from scalerack.common.footprint import gather_footprint
 from scalerack.common.resample import run_pipeline
+from scalerack.exceptions import InvalidFactorError
 from scalerack.image_io import ImageInput
 
 
@@ -46,7 +47,7 @@ def channel_median(
     def compute(values: np.ndarray, output_height: int, output_width: int) -> np.ndarray:
         input_height, input_width = values.shape[:2]
         if output_width > input_width or output_height > input_height:
-            raise ValueError("channel_median only supports downscaling.")
+            raise InvalidFactorError("channel_median only supports downscaling.")
 
         row_indices, row_weights = build_coverage_weights(input_height, output_height)
         col_indices, col_weights = build_coverage_weights(input_width, output_width)
