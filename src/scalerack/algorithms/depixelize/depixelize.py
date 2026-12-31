@@ -10,6 +10,7 @@ from scalerack.algorithms.depixelize.similarity_graph import (
 from scalerack.algorithms.depixelize.splines import attach_junction_endpoints, fit_splines
 from scalerack.algorithms.registry import register
 from scalerack.image_io import ImageInput, as_image_input
+from scalerack.validation import validate_integer
 
 
 @register()
@@ -34,10 +35,8 @@ def depixelize(
         supersample: Antialiasing oversampling factor per output axis; higher values give
             softer edges and cost proportionally more time and memory.
     """
-    if iterations < 0:
-        raise ValueError(f"iterations must be non-negative, got {iterations!r}")
-    if supersample < 1:
-        raise ValueError(f"supersample must be at least 1, got {supersample!r}")
+    validate_integer("iterations", iterations, minimum=0)
+    validate_integer("supersample", supersample, minimum=1)
 
     image_input = as_image_input(image)
     output_width, output_height = image_input.get_target_dimensions(width, height, factor)

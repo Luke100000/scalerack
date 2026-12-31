@@ -10,6 +10,7 @@ Notable Scalerack changes.
 * Fixed `superxbr` differing from the reference due to double precision
 * Fixed `depixelize` T-junctions detaching during curve optimization
 * Fixed self-intersecting `depixelize` cell outlines
+* `depixelize` now rejects non-integer `iterations` and `supersample` with a `ValueError`
 
 ## 0.3.1 - 11.07.2026
 

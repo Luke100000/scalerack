@@ -63,6 +63,12 @@ def derive_factor(
     return factor
 
 
+def validate_integer(name: str, value: int, minimum: int) -> None:
+    """Reject non-integer options and values below ``minimum``."""
+    if isinstance(value, bool) or not isinstance(value, numbers.Integral) or value < minimum:
+        raise ValueError(f"{name} must be an integer of at least {minimum}, got {value!r}")
+
+
 def validate_dimension(name: str, value: int | None) -> None:
     """Reject non-positive or non-integer output dimensions."""
     if value is None:
